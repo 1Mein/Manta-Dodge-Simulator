@@ -1,0 +1,125 @@
+@import "tailwindcss";
+
+@theme {
+  --font-cinzel: "Cinzel", serif;
+  --font-rajdhani: "Rajdhani", sans-serif;
+
+  --color-dota-bg: #0a0e14;
+  --color-dota-panel: #121a24;
+  --color-dota-card: #1a2433;
+  --color-dota-border: #2a3a4f;
+  --color-dota-gold: #c9a227;
+  --color-dota-gold-dim: #8a7020;
+  --color-dota-mana: #4a9eff;
+  --color-dota-hp: #3d9e3d;
+  --color-dota-danger: #c44040;
+  --color-dota-success: #4caf50;
+  --color-dota-text: #e8e6e3;
+  --color-dota-dim: #8a9aaa;
+  --color-dota-manta: #7b5ea7;
+
+  --animate-enemy-cast: enemy-cast 0.3s ease-in-out infinite alternate;
+  --animate-manta-blink: manta-blink 0.1s steps(2) infinite;
+  --animate-hero-shake: hero-shake 0.4s ease-in-out;
+  --animate-countdown: countdown-pulse 1s ease-in-out infinite;
+  --animate-fade-in: fade-in 0.3s ease;
+  --animate-spin-slow: spin 0.5s linear infinite;
+  --animate-pulse-gold: pulse-gold 0.5s ease-in-out infinite alternate;
+  --animate-manta-split: manta-split 0.4s ease-out forwards;
+  --animate-impact-flash: impact-flash 0.5s ease-out forwards;
+  --animate-lsa-rise: lsa-rise 0.5s ease-out forwards;
+  --animate-emp-expand: emp-expand 0.8s ease-out forwards;
+  --animate-call-wave: call-wave 0.4s ease-out forwards;
+  --animate-hex-burst: hex-burst 0.35s ease-out forwards;
+  --animate-projectile-trail: projectile-trail 0.15s ease-out infinite alternate;
+}
+
+@keyframes enemy-cast {
+  from { transform: scale(1); filter: brightness(1); }
+  to { transform: scale(1.05); filter: brightness(1.2); }
+}
+
+@keyframes manta-blink {
+  50% { opacity: 0; }
+}
+
+@keyframes hero-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+
+@keyframes countdown-pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.1); opacity: 0.8; }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pulse-gold {
+  from { opacity: 0.8; box-shadow: 0 0 6px #c9a227; }
+  to { opacity: 1; box-shadow: 0 0 12px #c9a227; }
+}
+
+@keyframes manta-split {
+  0% { transform: scale(1); opacity: 1; filter: brightness(1); }
+  30% { transform: scale(0.3); opacity: 0; filter: brightness(2) hue-rotate(260deg); }
+  60% { transform: scale(1.1); opacity: 0.8; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes impact-flash {
+  0% { transform: scale(0.5); opacity: 1; }
+  100% { transform: scale(2.5); opacity: 0; }
+}
+
+@keyframes lsa-rise {
+  0% { transform: scaleY(0); opacity: 0.8; }
+  50% { transform: scaleY(1); opacity: 1; }
+  100% { transform: scaleY(1.2); opacity: 0; }
+}
+
+@keyframes emp-expand {
+  0% { transform: scale(0.3); opacity: 0.9; border-width: 4px; }
+  100% { transform: scale(3); opacity: 0; border-width: 1px; }
+}
+
+@keyframes call-wave {
+  0% { transform: scale(0.5); opacity: 0.8; }
+  100% { transform: scale(2.5); opacity: 0; }
+}
+
+@keyframes hex-burst {
+  0% { transform: scale(0.2) rotate(0deg); opacity: 1; }
+  100% { transform: scale(1.5) rotate(180deg); opacity: 0; }
+}
+
+@keyframes projectile-trail {
+  from { box-shadow: 0 0 8px currentColor; }
+  to { box-shadow: 0 0 20px currentColor, 0 0 40px currentColor; }
+}
+
+@layer base {
+  html, body, #app {
+    @apply min-h-screen;
+  }
+
+  body {
+    @apply font-rajdhani bg-dota-bg text-dota-text antialiased;
+    background-image:
+      radial-gradient(ellipse at 20% 0%, rgba(201, 162, 39, 0.08) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 100%, rgba(74, 158, 255, 0.06) 0%, transparent 50%);
+  }
+
+  button {
+    font-family: inherit;
+    @apply cursor-pointer border-none outline-none;
+  }
+
+  img {
+    @apply block max-w-full;
+  }
+}
