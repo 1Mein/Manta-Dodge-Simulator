@@ -19,7 +19,6 @@ export const SPELL_SOUNDS = {
   },
   'vs-missile': {
     cast: `${WIKIA}/b/bd/Magic_Missile_cast1.mp3/revision/latest?cb=20141201161220`,
-    projectile: `${WIKIA}/0/05/Magic_Missile.mp3/revision/latest?cb=20141201161249`,
     impact: `${WIKIA}/a/a3/Magic_Missile_target.mp3/revision/latest?cb=20141201161243`,
   },
   'axe-call': {
@@ -50,6 +49,10 @@ export const SPELL_SOUNDS = {
   'rubick-lift': {
     cast: `${WIKIA}/c/c4/Telekinesis_cast.mp3/revision/latest?cb=20141208153113`,
     impact: `${WIKIA}/c/c3/Telekinesis_stun.mp3/revision/latest?cb=20141208153119`,
+  },
+  'mk-boundless': {
+    cast: `${WIKIA}/3/3d/Boundless_Strike_pre_cast_1.mp3/revision/latest?cb=20161216023930`,
+    impact: `${WIKIA}/d/d5/Boundless_Strike_cast_1.mp3/revision/latest?cb=20161216023914`,
   },
 }
 

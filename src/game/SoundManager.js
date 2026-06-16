@@ -10,6 +10,7 @@ export class SoundManager {
     this._cache = new Map()
     this._currentSpellId = null
     this._played = new Set()
+    this._playedUrls = new Set()
   }
 
   setEnabled(value) {
@@ -44,6 +45,8 @@ export class SoundManager {
   playSpellProjectile(spellId = this._currentSpellId) {
     const sounds = getSpellSounds(spellId)
     if (!sounds?.projectile) return
+    // Не играть снаряд, если уже был cast (избегает двойного звука)
+    if (this._played.has(`cast:${spellId}`)) return
     this._playOnce(`projectile:${spellId}`, sounds.projectile, 0.6)
   }
 
@@ -92,11 +95,13 @@ export class SoundManager {
 
   resetRound() {
     this._played.clear()
+    this._playedUrls.clear()
   }
 
   _playOnce(key, url, volumeScale = 1) {
-    if (this._played.has(key)) return
+    if (this._played.has(key) || this._playedUrls.has(url)) return
     this._played.add(key)
+    this._playedUrls.add(url)
     this._play(url, volumeScale)
   }
 

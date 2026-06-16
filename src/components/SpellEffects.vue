@@ -49,6 +49,7 @@ const effectMap = {
   'elder-titan-split': defineAsyncComponent(() => import('./effects/EarthCrackEffect.vue')),
   'puck-rift': defineAsyncComponent(() => import('./effects/ArcaneBurstEffect.vue')),
   'rubick-lift': defineAsyncComponent(() => import('./effects/TelekinesisEffect.vue')),
+  'mk-boundless': defineAsyncComponent(() => import('./effects/BoundlessStrikeEffect.vue')),
 }
 
 const effectComponent = computed(() => {

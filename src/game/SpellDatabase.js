@@ -158,6 +158,20 @@ export const SPELL_DEFINITIONS = [
     stunDuration: 1.0,
     description: 'Подъём 1.0s. Нужно manta перед приземлением (impact ~1.1s).',
   },
+  {
+    id: 'mk-boundless',
+    name: 'Boundless Strike',
+    heroName: 'Monkey King',
+    heroSlug: 'monkey_king',
+    abilitySlug: 'monkey_king_boundless_strike',
+    type: SpellType.INSTANT,
+    difficulty: Difficulty.MEDIUM,
+    disjointable: false,
+    castPointMs: 400,
+    castRange: 1100,
+    stunDuration: 1.1,
+    description: 'Cast point 0.4s, удар посохом по линии. Не disjointable — точный manta на impact.',
+  },
 ]
 
 export function createSpell(id) {

@@ -44,6 +44,15 @@ export class GameEngine {
     this._listeners = []
     this._impactEmitted = false
     this._projectileSoundPlayed = false
+    this._castStartPerf = null
+    this._waitStartPerf = null
+    this._waitDurationMs = 0
+  }
+
+  /** Актуальное время каста по высокоточным часам (не ждёт следующего кадра). */
+  getCastElapsedMs(now = performance.now()) {
+    if (this.state !== GameState.CASTING || this._castStartPerf === null) return this.gameTime
+    return now - this._castStartPerf
   }
 
   on(event, callback) {
@@ -69,7 +78,9 @@ export class GameEngine {
 
     this.resetRound()
     this.state = GameState.COUNTDOWN
-    this.countdownMs = this._randomWaitMs()
+    this._waitDurationMs = this._randomWaitMs()
+    this._waitStartPerf = performance.now()
+    this.countdownMs = this._waitDurationMs
     this.emit('stateChange', this.getSnapshot())
   }
 
@@ -88,25 +99,31 @@ export class GameEngine {
     this.timingOffsetMs = null
     this._impactEmitted = false
     this._projectileSoundPlayed = false
+    this._castStartPerf = null
+    this._waitStartPerf = null
+    this._waitDurationMs = 0
   }
 
-  activateManta() {
+  activateManta(inputTime = performance.now()) {
     if (this.state !== GameState.CASTING) return false
 
-    const activated = this.manta.activate(this.gameTime)
+    const pressTime = this.getCastElapsedMs(inputTime)
+    const activated = this.manta.activate(pressTime)
     if (activated) {
-      this.mantaPressTime = this.gameTime
+      this.mantaPressTime = pressTime
+      this.gameTime = pressTime
       this.hero.setInvulnerable(true)
       this.hero.setIllusions(true)
-      this.emit('mantaActivated', { time: this.gameTime })
+      this.emit('mantaActivated', { time: pressTime })
     }
     return activated
   }
 
   update(deltaMs) {
     if (this.state === GameState.COUNTDOWN) {
-      this.countdownMs -= deltaMs
-      if (this.countdownMs <= 0) {
+      const remaining = this._waitDurationMs - (performance.now() - this._waitStartPerf)
+      this.countdownMs = Math.max(0, remaining)
+      if (remaining <= 0) {
         this.beginCast()
       }
       this.emit('tick', this.getSnapshot())
@@ -115,7 +132,7 @@ export class GameEngine {
 
     if (this.state !== GameState.CASTING) return
 
-    this.gameTime += deltaMs
+    this.gameTime = this.getCastElapsedMs()
     this.manta.update(deltaMs, this.gameTime)
 
     if (!this.manta.isInvulnerableAt(this.gameTime)) {
@@ -146,6 +163,7 @@ export class GameEngine {
 
   beginCast() {
     this.state = GameState.CASTING
+    this._castStartPerf = performance.now()
     this.castStartTime = 0
     this.gameTime = 0
     this._impactEmitted = false

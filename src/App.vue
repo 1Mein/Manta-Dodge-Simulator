@@ -60,7 +60,8 @@
           <button
             class="flex min-w-[200px] flex-1 items-center justify-center gap-2 rounded-md border border-[#9b7ec7] bg-gradient-to-br from-[#5a3d8a] to-[#7b5ea7] px-5 py-2.5 text-base font-semibold text-white transition-all duration-150 enabled:hover:shadow-[0_0_16px_rgba(123,94,167,0.5)] disabled:cursor-not-allowed disabled:opacity-40"
             :disabled="!canManta"
-            @click="onManta"
+            @pointerdown.prevent="onManta()"
+            @click.prevent
           >
             <img :src="mantaIcon" alt="Manta" class="size-7 rounded" />
             Manta Style
@@ -104,7 +105,9 @@
 
 <script setup>
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
-import { GameEngine, GameState, DodgeResult } from './game/GameEngine.js'
+import { GameState, DodgeResult } from './game/GameEngine.js'
+import { engine } from './game/engineInstance.js'
+import { setGameCallbacks } from './game/initGameBindings.js'
 import { MantaItem } from './entities/Hero.js'
 import { soundManager } from './game/SoundManager.js'
 import SpellSelector from './components/SpellSelector.vue'
@@ -112,7 +115,6 @@ import GameArena from './components/GameArena.vue'
 import TimingBar from './components/TimingBar.vue'
 import ResultsPanel from './components/ResultsPanel.vue'
 
-const engine = new GameEngine()
 const snapshot = ref(engine.getSnapshot())
 const selectedSpellId = ref('lina-lsa')
 const showTimingBar = ref(true)
@@ -128,17 +130,6 @@ const canManta = computed(() =>
 
 watch(soundEnabled, (v) => soundManager.setEnabled(v))
 
-let lastTime = 0
-let rafId = null
-
-function tick(now) {
-  if (!lastTime) lastTime = now
-  const delta = now - lastTime
-  lastTime = now
-  engine.update(delta)
-  rafId = requestAnimationFrame(tick)
-}
-
 function onSelectSpell(id) {
   selectedSpellId.value = id
   engine.selectSpell(id)
@@ -153,8 +144,8 @@ function onStart() {
   snapshot.value = engine.getSnapshot()
 }
 
-function onManta() {
-  const activated = engine.activateManta()
+function onManta(inputTime = performance.now()) {
+  const activated = engine.activateManta(inputTime)
   if (activated) soundManager.playManta()
   snapshot.value = engine.getSnapshot()
 }
@@ -162,56 +153,31 @@ function onManta() {
 function onKeydown(e) {
   if (e.code === 'Space') {
     e.preventDefault()
-    onManta()
+    if (e.repeat) return
+    onManta(e.timeStamp)
   }
   if (e.code === 'Enter' && snapshot.value.state !== GameState.CASTING) {
     onStart()
   }
 }
 
-function onResolved(data) {
+function handleResolved(data) {
   const { result } = data
   if ([DodgeResult.PERFECT, DodgeResult.SUCCESS].includes(result)) {
     soundManager.playUi(result === DodgeResult.PERFECT ? 'dodgePerfect' : 'dodgeSuccess')
   }
 }
 
-const unsubscribers = []
-
-function bindEngineSounds() {
-  unsubscribers.push(
-    engine.on('tick', () => {
-      const snap = engine.getSnapshot()
-      if (snap.state === GameState.CASTING && snap.spell) {
-        soundManager.tickSpellSounds(snap.spell.id, snap.gameTime, snap.spell)
-      }
-      snapshot.value = snap
-    }),
-    engine.on('castStart', (data) => {
-      // При cast point 0 звук играет только на impact
-      if (data.spell?.castPointMs === 0) return
-      soundManager.playSpellCast(data.spell?.id)
-    }),
-    engine.on('projectileLaunch', (data) => soundManager.playSpellProjectile(data.spell?.id)),
-    engine.on('impact', (data) => soundManager.playSpellImpact(data.spell?.id)),
-    engine.on('resolved', (data) => {
-      snapshot.value = engine.getSnapshot()
-      onResolved(data)
-    }),
-  )
-}
-
 onMounted(() => {
+  setGameCallbacks({
+    onSnapshot: (snap) => { snapshot.value = snap },
+    onResolved: handleResolved,
+  })
   soundManager.setCurrentSpell(selectedSpellId.value)
-  bindEngineSounds()
-  rafId = requestAnimationFrame(tick)
-  window.addEventListener('keydown', onKeydown)
+  window.addEventListener('keydown', onKeydown, { capture: true })
 })
 
 onUnmounted(() => {
-  unsubscribers.forEach((unsub) => unsub())
-  unsubscribers.length = 0
-  if (rafId) cancelAnimationFrame(rafId)
-  window.removeEventListener('keydown', onKeydown)
+  window.removeEventListener('keydown', onKeydown, { capture: true })
 })
 </script>
